@@ -13,7 +13,7 @@ function save(){if(!storageOK){toast('保存を停止中です。バックアッ
 function record(name,action){data.history.unshift({name,action,at:Date.now()});data.history=data.history.slice(0,1000)}
 function element(tag,className,text){const e=document.createElement(tag);if(className)e.className=className;if(text!==undefined)e.textContent=text;return e}
 function button(text,fn){const b=element('button','',text);b.type='button';b.addEventListener('click',fn);return b}
-function change(id,status){const p=data.people.find(p=>p.id===id);if(!p)return;if(status==='unfollowed'&&!confirm('SNS上でフォロー解除を実施しましたか？実施済みとして記録します。'))return;if(status==='following'&&!confirm('SNS上でフォローを実施しましたか？実施済みとして記録します。'))return;p.status=status;p.updatedAt=Date.now();record(p.name,status==='following'?'フォロー実施を記録':status==='unfollowed'?'解除実施を記録':statuses[status]+'へ変更');save();render();toast('状態を記録しました')}
+function change(id,status){const p=data.people.find(p=>p.id===id);if(!p)return;if(status==='unfollowed'&&!confirm('SNS上でフォロー解除を実施しましたか？実施済みとして記録します。'))return;if(status==='following'&&p.status!=='review'&&!confirm('SNS上でフォローを実施しましたか？実施済みとして記録します。'))return;const continued=p.status==='review'&&status==='following';p.status=status;p.updatedAt=Date.now();record(p.name,continued?'フォロー継続を記録':status==='following'?'フォロー実施を記録':status==='unfollowed'?'解除実施を記録':statuses[status]+'へ変更');save();render();toast('状態を記録しました')}
 function render(){
  for(const [id,s] of [['candidateCount','candidate'],['followingCount','following'],['reviewCount','review']])$(id).textContent=data.people.filter(p=>p.status===s).length;
  const today=new Date().toLocaleDateString('ja-JP');$('todayCount').textContent=data.history.filter(h=>new Date(h.at).toLocaleDateString('ja-JP')===today&&h.action.includes('実施を記録')).length;
